@@ -1,0 +1,53 @@
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #15243b;
+  background: #f5f7fb;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-weight: 400;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; min-height: 100vh; }
+button, input { font: inherit; }
+button { cursor: pointer; }
+.page-shell { min-height: 100vh; display: flex; flex-direction: column; overflow: hidden; background: radial-gradient(ellipse at 78% 26%, rgba(198,220,255,.42), transparent 34%), radial-gradient(ellipse at 16% 70%, rgba(255,226,204,.35), transparent 35%), #f7f8fb; }
+.topbar { height: 82px; width: min(1160px, calc(100% - 64px)); margin: 0 auto; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(29,49,78,.09); }
+.brand { display: inline-flex; gap: 11px; align-items: center; color: #15243b; text-decoration: none; font-size: 18px; font-weight: 800; letter-spacing: -.6px; }
+.brand-mark { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 10px; background: #245eea; color: white; font-size: 17px; }
+.brand-dot { color: #f28a4a; }
+.topbar-caption { color: #7b8799; font-size: 13px; }
+.hero { width: min(850px, calc(100% - 40px)); margin: 0 auto; padding: clamp(76px, 12vh, 138px) 0 72px; flex: 1; }
+.eyebrow { margin: 0 0 20px; color: #245eea; font-size: 12px; font-weight: 700; letter-spacing: 1.15px; text-transform: uppercase; }
+h1 { margin: 0; color: #15243b; font-size: clamp(42px, 6.4vw, 70px); line-height: 1.08; letter-spacing: -3.5px; }
+.hero-copy { max-width: 555px; margin: 22px 0 35px; color: #68768a; font-size: 16px; line-height: 1.75; }
+.search-panel { padding: 8px 8px 14px; border: 1px solid #e4e9f1; border-radius: 17px; background: rgba(255,255,255,.88); box-shadow: 0 18px 55px rgba(31,57,98,.09); }
+.mode-switch { display: flex; gap: 4px; padding: 4px; }
+.mode-tab { min-height: 39px; padding: 0 13px; display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 9px; background: transparent; color: #7c8797; font-size: 13px; font-weight: 600; }
+.mode-tab.active { color: #1e4fca; background: #edf3ff; }
+.mode-badge { padding: 3px 5px; border-radius: 5px; background: #e5edff; color: #245eea; font-size: 9px; letter-spacing: .5px; }
+.query-form { min-height: 63px; display: flex; align-items: center; gap: 12px; padding: 7px 8px 7px 17px; border: 1px solid #e4e9f1; border-radius: 12px; background: white; }
+.query-icon { color: #8592a5; font-size: 30px; line-height: 1; transform: rotate(-20deg); }
+.query-form input { flex: 1; min-width: 0; border: 0; outline: 0; color: #23334c; font-size: 15px; background: transparent; }
+.query-form input::placeholder { color: #a0aaba; }
+.submit-button { min-height: 45px; padding: 0 17px; display: inline-flex; align-items: center; gap: 13px; border: 0; border-radius: 9px; background: #245eea; color: white; font-size: 13px; font-weight: 700; box-shadow: 0 5px 12px rgba(36,94,234,.2); }
+.submit-button:hover { background: #174dcc; }
+.panel-hint { margin: 11px 8px 0; color: #929dad; font-size: 11px; }
+.content-area { min-height: 74px; padding-top: 23px; }
+.topic-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.topic-label { margin-right: 3px; color: #8994a4; font-size: 11px; font-weight: 600; }
+.topic-chip { padding: 7px 10px; border: 1px solid #e4e8ef; border-radius: 99px; background: rgba(255,255,255,.5); color: #66758a; font-size: 11px; }
+.status-note { color: #66758a; font-size: 13px; }
+.page-footer { width: min(1160px, calc(100% - 64px)); min-height: 61px; margin: auto auto 0; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid rgba(29,49,78,.09); color: #98a2b1; font-size: 11px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+@media (max-width: 600px) {
+  .topbar, .page-footer { width: calc(100% - 36px); }
+  .topbar-caption { font-size: 11px; }
+  .hero { padding-top: 76px; }
+  h1 { letter-spacing: -2px; }
+  .hero-copy { font-size: 14px; }
+  .query-form { gap: 8px; padding-left: 12px; }
+  .submit-button { padding: 0 12px; }
+  .page-footer { align-items: flex-start; flex-direction: column; justify-content: center; gap: 5px; padding: 14px 0; }
+}
