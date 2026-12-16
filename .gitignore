@@ -1,0 +1,5 @@
+.venv/
+
+# Locally obtained dataset files (keep README documentation tracked)
+/data/raw/*
+!/data/raw/README.md
