@@ -20,6 +20,7 @@ OPTIONAL_SOURCE_FIELDS = {
 }
 NORMALIZED_SCHEMA = {
     "doc_id": "string (required)",
+    "source_row_number": "integer (required; one-based row in source Parquet)",
     "title": "string (required)",
     "content": "string (required)",
     "published_at": "ISO 8601 UTC string or null",
@@ -37,6 +38,7 @@ class ArticleRecord:
     """Normalized application record. Title and content remain unchanged."""
 
     doc_id: str
+    source_row_number: int
     title: str
     content: str
     published_at: str | None
@@ -192,6 +194,7 @@ def _normalize_row(row: dict[str, Any], row_number: int, issues: list[Validation
 
     return ArticleRecord(
         doc_id=_make_doc_id(identity_key),
+        source_row_number=row_number,
         title=title,
         content=content,
         published_at=published_at,
@@ -209,7 +212,8 @@ def load_articles(path: str | Path | None = None, *, batch_size: int = 512) -> C
 
     Missing/invalid required values generate errors and are omitted from
     ``records``. Invalid optional values become ``None`` with warnings. Duplicate
-    records are retained; ID collisions are reported for later duplicate review.
+    handling is performed separately; source row numbers remain attached for
+    traceability.
     """
     source_path = (Path(path) if path is not None else DEFAULT_RAW_PATH).expanduser().resolve()
     if not source_path.is_file():
@@ -241,7 +245,7 @@ def load_articles(path: str | Path | None = None, *, batch_size: int = 512) -> C
                 continue
             first_row = first_row_for_id.get(article.doc_id)
             if first_row is not None:
-                issues.append(ValidationIssue(records_read, "doc_id", "duplicate_id", f"ID collides with source row {first_row}; record retained for duplicate review."))
+                issues.append(ValidationIssue(records_read, "doc_id", "duplicate_id", f"ID collides with source row {first_row}; record retained for duplicate review.", "warning"))
             else:
                 first_row_for_id[article.doc_id] = records_read
             records.append(article)

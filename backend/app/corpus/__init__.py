@@ -8,6 +8,7 @@ from .loader import (
     ValidationIssue,
     load_articles,
 )
+from .duplicate_handling import DuplicateFlag, DuplicateReport, handle_duplicates
 from .text_processing import ProcessedText, load_english_pipeline, process_text, process_texts
 
 __all__ = [
@@ -17,6 +18,9 @@ __all__ = [
     "CorpusLoadReport",
     "ValidationIssue",
     "load_articles",
+    "DuplicateFlag",
+    "DuplicateReport",
+    "handle_duplicates",
     "ProcessedText",
     "load_english_pipeline",
     "process_text",
