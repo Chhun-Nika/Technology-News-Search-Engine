@@ -298,6 +298,10 @@ class InvertedIndex:
         ).fetchone()
         return None if row is None else {key: row[key] for key in row.keys()}
 
+    def all_doc_ids(self) -> set[str]:
+        """Return the document ID universe used to evaluate unary NOT."""
+        return {row[0] for row in self._connection.execute("SELECT doc_id FROM documents")}
+
     def iter_terms(self) -> Iterator[str]:
         rows = self._connection.execute("SELECT term FROM term_statistics ORDER BY term")
         for row in rows:
