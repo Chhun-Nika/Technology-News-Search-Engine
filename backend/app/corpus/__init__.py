@@ -8,6 +8,7 @@ from .loader import (
     ValidationIssue,
     load_articles,
 )
+from .text_processing import ProcessedText, load_english_pipeline, process_text, process_texts
 
 __all__ = [
     "NORMALIZED_SCHEMA",
@@ -16,4 +17,8 @@ __all__ = [
     "CorpusLoadReport",
     "ValidationIssue",
     "load_articles",
+    "ProcessedText",
+    "load_english_pipeline",
+    "process_text",
+    "process_texts",
 ]
