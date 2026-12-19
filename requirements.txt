@@ -1,9 +1,14 @@
 # Dataset profiling notebook and Jupyter kernel
 datasets
-pyarrow==19.0.1
-pandas==2.2.3
+pyarrow==26.0.1
+pandas==2.3.3
 numpy
 matplotlib
 ipykernel
 langdetect
 spacy
+
+# Dense retrieval: persistent vector storage and PyTorch embeddings
+chromadb==1.5.9
+sentence-transformers==6.3.0
+torch==2.16.0

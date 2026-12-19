@@ -19,3 +19,25 @@ python scripts/prepare_corpus.py --input path/to/source.parquet --output path/to
 ```
 
 The source must be a readable Parquet file with `title` and `content` columns. Install project dependencies and download the spaCy model once with `python -m spacy download en_core_web_sm` before running the command. Required-field errors exclude those rows and are listed in the report; optional missing or invalid values are normalized to `null`. Only complete normalized-record repeats are removed; matching URLs, content hashes, exact content, or normalized titles are retained and reported for review. The command returns exit code `0` when both outputs are written, including when row-level validation errors were recorded. A missing, unreadable, or incompatible input, unavailable spaCy model, invalid path configuration, or output-write failure returns exit code `1`. Each output is written through a temporary file so incomplete JSON does not replace an existing file.
+
+## Build dense indexes
+
+After preparing `data/processed/techcrunch_articles.jsonl`, build the title and content-passage Chroma collections with:
+
+```bash
+python scripts/build_dense_index.py
+```
+
+The script loads `BAAI/bge-small-en-v1.5` through Sentence Transformers, creates one vector per article title and sentence-aware vectors for the article body, and persists the Chroma database under `data/indexes/chroma/`. It also writes `data/indexes/chroma/dense-index-manifest.json` with the model, dimensions, metric, and passage settings. The index is rebuilt from the prepared JSONL and is excluded from Git.
+
+Use `--corpus`, `--index-dir`, `--model`, `--batch-size`, `--chunk-tokens`, or `--overlap-tokens` to override defaults. Re-running the script replaces the named title and content collections.
+
+## Search the dense index
+
+After building the Chroma collections, run a query from the repository root:
+
+```bash
+python scripts/search_dense.py "AI chips for data centers" --top-k 10
+```
+
+The command embeds the query with BGE's retrieval instruction, searches title and content passages independently, combines article ranks with weighted reciprocal rank fusion, and looks up result records in the processed JSONL. The starting title/content fusion weights are both `1.0`; `DenseRetriever` exposes them as parameters for later evaluation and tuning.
