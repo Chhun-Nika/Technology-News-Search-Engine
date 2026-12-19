@@ -75,6 +75,19 @@ For the selected key, create `doc_id` as `tc_` followed by the full lowercase he
 - Flag repeated canonical URLs, source content hashes, exact article content, and normalized titles (case/whitespace-insensitive) for review. For repeated titles, compare the article bodies and report whether the content is exactly the same or different. A match on one field does not by itself prove two records are interchangeable, so flagged records remain available. A title match is especially a candidate signal, not proof of duplication.
 - Duplicate flags point to the first matching source row. The source row number is internal traceability metadata and must not be used as a stable identifier across changed source files; `doc_id` remains based on content/source identity.
 
+## Repeatable prepared artifact (Issue #16)
+
+Run `python scripts/prepare_corpus.py` from the repository root after installing the project dependencies and spaCy's `en_core_web_sm` model. The command reads `data/raw/techcrunch_articles.parquet` and writes `data/processed/techcrunch_articles.jsonl` plus `data/processed/techcrunch_articles.report.json`. Input, output, report, and batch size can be overridden with `--input`, `--output`, `--report`, and `--batch-size`.
+
+Each JSONL line is one normalized article record with all application fields above, plus:
+
+| Prepared field | Type | Purpose |
+|---|---|---|
+| `title_tokens` | array of strings | spaCy lemmatized retrieval tokens from the title |
+| `content_tokens` | array of strings | spaCy lemmatized retrieval tokens from the article body |
+
+The token fields use the shared text-processing rules, including the selected stop-word handling and protected technical terms/negations. The original `title` and `content` remain unchanged for result display and RAG evidence. The diagnostics JSON records rows read/written, excluded-row validation issues, exact duplicate removals, and retained duplicate review flags. Invalid required rows are excluded; they do not prevent a successful output if the remaining records are written. Unreadable/missing/incompatible input, missing spaCy model, invalid path configuration, and write failures stop the command with a nonzero exit code. Generated artifacts contain article text and are excluded from Git.
+
 ## Metadata for search and source references
 
 - Search result cards can use `title`, `source`, `published_at`, and `url`. A short display snippet may be derived from `content`, subject to the usage restrictions in the dataset-source record.
