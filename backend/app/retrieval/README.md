@@ -19,3 +19,9 @@ Title and content vectors remain separate and use the shared IDF. TfidfRetriever
 All methods return RetrievalResponse, containing SearchResult items with doc_id, article, and score. TF-IDF results are sorted by descending cosine score and capped at top_k (default 10); Boolean results are unranked with score=None.
 
 Run notebooks/05_tfidf_retrieval.ipynb to inspect weights and ranked results. TfidfRetriever.search(query, top_k=10) returns the common result format; set top_k=None to return all matches.
+
+## BM25 retrieval
+
+BM25Retriever uses the Okapi BM25 term contribution with `k1=1.5` and `b=0.75` by default. It uses field-specific document frequency and document length/average length for title and content. Query terms are normalized with the shared spaCy pipeline and repeated normalized terms are counted once. Title and content BM25 scores are combined with configurable field weights (default 2:1), then returned in the common result format with per-field score components. Configure `k1`, `b`, `title_score_weight`, and `content_score_weight` in the constructor for evaluation.
+
+Run notebooks/06_bm25_retrieval.ipynb for a parameter and score walkthrough.

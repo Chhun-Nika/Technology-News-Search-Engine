@@ -7,6 +7,7 @@ from .boolean_retrieval import (
     BooleanSearchResponse,
 )
 from .results import RetrievalResponse, SearchResult
+from .bm25 import BM25Retriever, bm25_idf, bm25_term_contribution
 from .tfidf import (
     CONTENT_SCORE_WEIGHT,
     TITLE_SCORE_WEIGHT,
@@ -35,4 +36,7 @@ __all__ = [
     "tfidf_weights",
     "RetrievalResponse",
     "SearchResult",
+    "BM25Retriever",
+    "bm25_idf",
+    "bm25_term_contribution",
 ]
