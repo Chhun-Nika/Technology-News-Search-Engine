@@ -6,10 +6,33 @@ from .boolean_retrieval import (
     BooleanRetriever,
     BooleanSearchResponse,
 )
+from .results import RetrievalResponse, SearchResult
+from .tfidf import (
+    CONTENT_SCORE_WEIGHT,
+    TITLE_SCORE_WEIGHT,
+    TfidfRetriever,
+    cosine_similarity,
+    document_tfidf_weights,
+    inverse_document_frequency,
+    query_tfidf_weights,
+    term_frequency_weight,
+    tfidf_weights,
+)
 
 __all__ = [
     "BooleanQueryError",
     "BooleanRetrievalError",
     "BooleanRetriever",
     "BooleanSearchResponse",
+    "CONTENT_SCORE_WEIGHT",
+    "TITLE_SCORE_WEIGHT",
+    "TfidfRetriever",
+    "cosine_similarity",
+    "document_tfidf_weights",
+    "inverse_document_frequency",
+    "query_tfidf_weights",
+    "term_frequency_weight",
+    "tfidf_weights",
+    "RetrievalResponse",
+    "SearchResult",
 ]

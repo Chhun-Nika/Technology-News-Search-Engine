@@ -267,7 +267,8 @@ class InvertedIndex:
 
     def term_statistics(self, term: str) -> dict[str, int] | None:
         row = self._connection.execute(
-            """SELECT document_frequency, collection_frequency_title, collection_frequency_content
+            """SELECT document_frequency, title_document_frequency, content_document_frequency,
+                      collection_frequency_title, collection_frequency_content
                FROM term_statistics WHERE term = ?""",
             (term.casefold(),),
         ).fetchone()
@@ -288,6 +289,37 @@ class InvertedIndex:
             (term.casefold(),),
         )
         return [{key: row[key] for key in row.keys()} for row in rows]
+
+    def document_term_frequencies(self, doc_id: str, field: str) -> dict[str, int]:
+        """Return one document's term frequencies for the selected field."""
+        tables = {"title": "title_postings", "content": "content_postings"}
+        if field not in tables:
+            raise ValueError("field must be either 'title' or 'content'.")
+        rows = self._connection.execute(
+            f"SELECT term, term_frequency FROM {tables[field]} WHERE doc_id = ? ORDER BY term",
+            (doc_id,),
+        )
+        return {row["term"]: row["term_frequency"] for row in rows}
+
+    def document_term_statistics(self, doc_id: str, field: str) -> dict[str, dict[str, int]]:
+        """Return a document field's term frequencies and corpus DFs in one query."""
+        tables = {"title": "title_postings", "content": "content_postings"}
+        if field not in tables:
+            raise ValueError("field must be either 'title' or 'content'.")
+        rows = self._connection.execute(
+            f"""SELECT postings.term, postings.term_frequency, term_statistics.document_frequency
+                FROM {tables[field]} AS postings
+                JOIN term_statistics ON term_statistics.term = postings.term
+                WHERE postings.doc_id = ? ORDER BY postings.term""",
+            (doc_id,),
+        )
+        return {
+            row["term"]: {
+                "term_frequency": row["term_frequency"],
+                "document_frequency": row["document_frequency"],
+            }
+            for row in rows
+        }
 
     def document(self, doc_id: str) -> dict[str, Any] | None:
         row = self._connection.execute(

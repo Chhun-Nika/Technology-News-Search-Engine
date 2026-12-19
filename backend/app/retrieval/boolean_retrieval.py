@@ -10,6 +10,7 @@ from typing import Any
 
 from backend.app.corpus import load_english_pipeline, process_text
 from backend.app.indexing.inverted_index import DEFAULT_CORPUS_PATH, DEFAULT_INDEX_PATH, InvertedIndex
+from .results import RetrievalResponse, SearchResult
 
 DEFAULT_PROCESSED_CORPUS_PATH = DEFAULT_CORPUS_PATH
 _QUERY_TOKEN_PATTERN = re.compile(r'"[^"\n]*"|\(|\)|\bAND\b|\bOR\b|\bNOT\b|[^\s()]+', re.IGNORECASE)
@@ -23,11 +24,7 @@ class BooleanRetrievalError(ValueError):
     """Raised when the processed corpus and persisted index do not agree."""
 
 
-@dataclass(frozen=True)
-class BooleanSearchResponse:
-    query: str
-    doc_ids: tuple[str, ...]
-    articles: tuple[dict[str, Any], ...]
+BooleanSearchResponse = RetrievalResponse
 
 
 @dataclass(frozen=True)
@@ -178,6 +175,11 @@ class BooleanRetriever:
     def close(self) -> None:
         self.index.close()
 
+    def article_record(self, doc_id: str) -> dict[str, Any] | None:
+        """Return a copy of a prepared article record by indexed document ID."""
+        article = self._articles.get(doc_id)
+        return None if article is None else dict(article)
+
     def __enter__(self) -> "BooleanRetriever":
         return self
 
@@ -197,7 +199,7 @@ class BooleanRetriever:
             matching_documents.intersection_update(cache[term])
         return matching_documents
 
-    def search(self, query: str) -> BooleanSearchResponse:
+    def search(self, query: str) -> RetrievalResponse:
         """Run an unranked Boolean query using NOT > AND > OR precedence."""
         if not isinstance(query, str) or not query.strip():
             raise BooleanQueryError("Query cannot be empty.")
@@ -208,5 +210,8 @@ class BooleanRetriever:
             self._document_universe,
         )
         doc_ids = tuple(sorted(parser.parse()))
-        articles = tuple(dict(self._articles[doc_id]) for doc_id in doc_ids)
-        return BooleanSearchResponse(query=query, doc_ids=doc_ids, articles=articles)
+        results = tuple(
+            SearchResult(doc_id=doc_id, article=dict(self._articles[doc_id]))
+            for doc_id in doc_ids
+        )
+        return RetrievalResponse(query=query, results=results)
