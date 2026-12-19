@@ -5,3 +5,7 @@ __pycache__/
 # Locally obtained dataset files (keep README documentation tracked)
 /data/raw/*
 !/data/raw/README.md
+
+# Generated normalized article corpus and diagnostics (contain corpus-derived data)
+/data/processed/*
+!/data/processed/README.md
