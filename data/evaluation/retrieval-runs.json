@@ -1,0 +1,5 @@
+{
+  "schema_version": 1,
+  "description": "Ranked article doc_ids per query and retrieval system. Populate after running retrieval methods.",
+  "runs": {}
+}

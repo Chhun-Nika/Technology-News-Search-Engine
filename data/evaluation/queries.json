@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "description": "Draft shared evaluation queries for team review before pooling or judging.",
+  "queries": [
+    {
+      "query_id": "q01",
+      "category": "AI and machine learning",
+      "text": "How are companies building custom chips to run AI models?"
+    },
+    {
+      "query_id": "q02",
+      "category": "AI and machine learning",
+      "text": "What new products are companies launching that use generative AI?"
+    },
+    {
+      "query_id": "q03",
+      "category": "Software and cloud computing",
+      "text": "How are cloud providers helping developers build and deploy applications?"
+    },
+    {
+      "query_id": "q04",
+      "category": "Software and cloud computing",
+      "text": "What are companies changing in their enterprise software products?"
+    },
+    {
+      "query_id": "q05",
+      "category": "Cybersecurity and privacy",
+      "text": "How are companies responding to data breaches that expose customer information?"
+    },
+    {
+      "query_id": "q06",
+      "category": "Cybersecurity and privacy",
+      "text": "What tools are being developed to protect organizations from ransomware?"
+    },
+    {
+      "query_id": "q07",
+      "category": "Startups and innovation",
+      "text": "Which startups are raising funding to develop robotics technology?"
+    },
+    {
+      "query_id": "q08",
+      "category": "Startups and innovation",
+      "text": "How are early-stage companies using technology to automate business tasks?"
+    },
+    {
+      "query_id": "q09",
+      "category": "Fintech and the digital economy",
+      "text": "How are digital payment companies expanding access to financial services?"
+    },
+    {
+      "query_id": "q10",
+      "category": "Fintech and the digital economy",
+      "text": "What technology are fintech companies using to detect payment fraud?"
+    },
+    {
+      "query_id": "q11",
+      "category": "Emerging technology",
+      "text": "What advances are being made in batteries for electric vehicles?"
+    },
+    {
+      "query_id": "q12",
+      "category": "Emerging technology",
+      "text": "How are companies developing augmented or virtual reality devices?"
+    }
+  ]
+}
