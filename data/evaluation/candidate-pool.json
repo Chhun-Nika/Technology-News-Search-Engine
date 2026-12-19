@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "description": "Per-query union of top-k results from each retrieval run. Preserve each run's original rank; deduplicate articles by doc_id.",
+  "pooling_depth": 10,
+  "runs": [],
+  "queries": []
+}
