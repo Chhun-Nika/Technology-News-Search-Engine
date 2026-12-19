@@ -1,3 +1,3 @@
 # Notebooks
 
-Contains exploratory notebooks for dataset inspection, preprocessing experiments, retrieval comparisons, and evaluation analysis. Move stable reusable logic into the backend or scripts.
+Contains notebooks for dataset inspection, preprocessing, indexing, retrieval comparisons, and evaluation analysis. `02_data_preprocessing.ipynb` saves the processed JSONL corpus and diagnostics report. `03_inverted_index.ipynb` builds the persisted title and content indexes and reloads them for inspection. Both notebooks call shared implementations in `scripts/` and `backend/app/`; stable reusable logic belongs there rather than duplicated in notebooks.
