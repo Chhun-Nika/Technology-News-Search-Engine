@@ -10,6 +10,6 @@ __pycache__/
 /data/processed/*
 !/data/processed/README.md
 
-# Generated retrieval indexes
+# Generated vector indexes (rebuild from the processed corpus)
 /data/indexes/*
 !/data/indexes/README.md
