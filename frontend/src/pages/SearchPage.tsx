@@ -1,85 +1,209 @@
-import { useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import type { ArticleDocument, ArticleHit, AnswerSentence, SearchMode } from '../types'
+import { ragAPI, searchAPI } from '../services/api'
+import { ArticleCard } from '../components/ArticleCard'
+import { ArticleDetail } from '../components/ArticleDetail'
+import { RagAnswer, RetrievalProgress } from '../components/RagAnswer'
+import { SearchHero } from '../components/SearchHero'
+import { SiteHeader } from '../components/SiteHeader'
+import { formatDate } from '../utils'
 
-type SearchMode = 'search' | 'ask'
+const wait = (milliseconds: number) => new Promise((resolve) => window.setTimeout(resolve, milliseconds))
 
 export function SearchPage() {
   const [mode, setMode] = useState<SearchMode>('search')
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => window.localStorage.getItem('technews-theme') === 'dark' ? 'dark' : 'light')
+  const [hasSearched, setHasSearched] = useState(false)
   const [query, setQuery] = useState('')
-  const [submittedQuery, setSubmittedQuery] = useState('')
+  const [activeQuery, setActiveQuery] = useState('')
+  const [hits, setHits] = useState<ArticleHit[]>([])
+  const [answer, setAnswer] = useState<AnswerSentence[]>([])
+  const [detail, setDetail] = useState<ArticleDocument | null>(null)
+  const [loading, setLoading] = useState(false)
+  const [ragStage, setRagStage] = useState(-1)
+  const [error, setError] = useState('')
+  const requestId = useRef(0)
+  const articleCache = useRef(new Map<string, ArticleDocument>())
+  const scrollPosition = useRef(0)
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const trimmedQuery = query.trim()
-    if (trimmedQuery) setSubmittedQuery(trimmedQuery)
+  const rememberHits = useCallback((newHits: ArticleHit[]) => {
+    newHits.forEach((hit) => articleCache.current.set(hit.article.doc_id, hit.article))
+    setHits(newHits)
+  }, [])
+
+  const loadSearch = useCallback(async (searchQuery: string) => {
+    const id = ++requestId.current
+    setHasSearched(true)
+    setQuery(searchQuery)
+    setActiveQuery(searchQuery)
+    setMode('search')
+    setLoading(true)
+    setError('')
+    setAnswer([])
+    setRagStage(-1)
+    try {
+      const results = await searchAPI(searchQuery)
+      if (id !== requestId.current) return
+      rememberHits(results)
+    } catch (reason) {
+      if (id !== requestId.current) return
+      setError(reason instanceof Error ? reason.message : 'Could not load search results.')
+      rememberHits([])
+    } finally {
+      if (id === requestId.current) setLoading(false)
+    }
+  }, [rememberHits])
+
+  const askQuestion = useCallback(async (question: string) => {
+    const trimmedQuestion = question.trim()
+    if (!trimmedQuestion) return
+    const id = ++requestId.current
+    setHasSearched(true)
+    setQuery(trimmedQuestion)
+    setActiveQuery(trimmedQuestion)
+    setMode('ask')
+    setLoading(true)
+    setError('')
+    setAnswer([])
+    setRagStage(0)
+    try {
+      const results = await searchAPI(trimmedQuestion)
+      if (id !== requestId.current) return
+      rememberHits(results)
+      for (const stage of [1, 2, 3]) {
+        await wait(420)
+        if (id !== requestId.current) return
+        setRagStage(stage)
+      }
+      const response = await ragAPI(trimmedQuestion, results)
+      if (id !== requestId.current) return
+      setAnswer(response)
+      setRagStage(4)
+    } catch (reason) {
+      if (id !== requestId.current) return
+      setError(reason instanceof Error ? reason.message : 'Could not generate an answer.')
+    } finally {
+      if (id === requestId.current) setLoading(false)
+    }
+  }, [rememberHits])
+
+  useEffect(() => {
+    function onPopState(event: PopStateEvent) {
+      const articleId = event.state?.articleId as string | undefined
+      if (articleId) {
+        const article = articleCache.current.get(articleId)
+        if (article) {
+          setDetail(article)
+          window.scrollTo(0, 0)
+          return
+        }
+      }
+      setDetail(null)
+      window.requestAnimationFrame(() => window.scrollTo(0, event.state?.scrollY ?? scrollPosition.current))
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape' && history.state?.articleId) history.back()
+    }
+    window.addEventListener('popstate', onPopState)
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      window.removeEventListener('popstate', onPopState)
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [])
+
+  useEffect(() => {
+    window.localStorage.setItem('technews-theme', theme)
+    document.documentElement.dataset.theme = theme
+    document.documentElement.style.colorScheme = theme
+  }, [theme])
+
+  function changeMode(nextMode: SearchMode) {
+    ++requestId.current
+    setMode(nextMode)
+    setHasSearched(false)
+    setQuery('')
+    setHits([])
+    setActiveQuery('')
+    setAnswer([])
+    setError('')
+    setLoading(false)
+    setRagStage(-1)
   }
 
+  function submit(value: string) {
+    if (mode === 'ask') void askQuestion(value)
+    else void loadSearch(value)
+  }
+
+  function openArticle(article: ArticleDocument) {
+    articleCache.current.set(article.doc_id, article)
+    scrollPosition.current = window.scrollY
+    history.replaceState({ ...history.state, scrollY: scrollPosition.current }, '')
+    history.pushState({ articleId: article.doc_id }, '', `#doc-${article.source_row_number ?? article.doc_id}`)
+    setDetail(article)
+    window.scrollTo(0, 0)
+  }
+
+  function backToResults() {
+    if (history.state?.articleId) history.back()
+    else setDetail(null)
+  }
+
+  function returnHome() {
+    ++requestId.current
+    setMode('search')
+    setHasSearched(false)
+    setQuery('')
+    setActiveQuery('')
+    setHits([])
+    setAnswer([])
+    setDetail(null)
+    setLoading(false)
+    setRagStage(-1)
+    setError('')
+    history.pushState({}, '', '#home')
+    window.scrollTo(0, 0)
+  }
+
+  const latestRange = hits.map((hit) => hit.article.published_at).filter((date): date is string => Boolean(date)).sort()
+  const resultCaption = activeQuery
+    ? `${hits.length} article${hits.length === 1 ? '' : 's'} found for "${activeQuery}"`
+    : `Latest articles${latestRange.length ? ` | ${formatDate(latestRange[latestRange.length - 1], true)} and earlier` : ''} | ${hits.length} results`
+
   return (
-    <main className="page-shell">
-      <header className="topbar">
-        <a className="brand" href="/" aria-label="Technology News Search home">
-          <span className="brand-mark" aria-hidden="true">T</span>
-          <span>Signal<span className="brand-dot">.</span></span>
-        </a>
-        <span className="topbar-caption">Technology news, within reach</span>
-      </header>
-
-      <section className="hero" aria-labelledby="page-title">
-        <p className="eyebrow">Information retrieval, made useful</p>
-        <h1 id="page-title">Find the signal<br />in technology news.</h1>
-        <p className="hero-copy">
-          Search a focused collection of technology articles, or ask a question
-          and explore an answer grounded in the collection.
-        </p>
-
-        <div className="search-panel">
-          <div className="mode-switch" role="tablist" aria-label="Choose an interaction mode">
-            <button className={mode === 'search' ? 'mode-tab active' : 'mode-tab'} type="button" role="tab" aria-selected={mode === 'search'} onClick={() => setMode('search')}>
-              Search articles
-            </button>
-            <button className={mode === 'ask' ? 'mode-tab active' : 'mode-tab'} type="button" role="tab" aria-selected={mode === 'ask'} onClick={() => setMode('ask')}>
-              Ask a question <span className="mode-badge">RAG</span>
-            </button>
-          </div>
-
-          <form className="query-form" onSubmit={handleSubmit}>
-            <label className="sr-only" htmlFor="query">
-              {mode === 'search' ? 'Search technology news' : 'Ask about technology news'}
-            </label>
-            <span className="query-icon" aria-hidden="true">⌕</span>
-            <input
-              id="query"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder={mode === 'search' ? 'Try “AI in healthcare”' : 'What would you like to know?'}
-            />
-            <button className="submit-button" type="submit">
-              {mode === 'search' ? 'Search' : 'Ask'} <span aria-hidden="true">→</span>
-            </button>
-          </form>
-          <p className="panel-hint">
-            {mode === 'search' ? 'Search results will be ranked by relevance.' : 'Answers will use relevant articles from the project corpus.'}
-          </p>
-        </div>
-
-        <div className="content-area" aria-live="polite">
-          {submittedQuery ? (
-            <p className="status-note">“{submittedQuery}” is ready to connect when the backend search API is set up.</p>
-          ) : (
-            <div className="topic-row" aria-label="Example topics">
-              <span className="topic-label">Explore topics</span>
-              <span className="topic-chip">Artificial intelligence</span>
-              <span className="topic-chip">Cybersecurity</span>
-              <span className="topic-chip">Startups</span>
-              <span className="topic-chip">Emerging tech</span>
-            </div>
-          )}
-        </div>
-      </section>
-
-      <footer className="page-footer">
-        <span>Technology News Search Engine</span>
-        <span>Course project · Information Web Retrieval Analytics</span>
-      </footer>
-    </main>
+    <div className="app" data-theme={theme}>
+      <div className="container">
+        <SiteHeader onHome={returnHome} theme={theme} onThemeChange={setTheme} />
+        {detail ? (
+          <main>
+            <ArticleDetail article={detail} query={activeQuery} onBack={backToResults} />
+          </main>
+        ) : (
+          <main>
+            <SearchHero mode={mode} query={query} showExamples onModeChange={changeMode} onQueryChange={setQuery} onSubmit={submit} />
+            {mode === 'search' ? (
+              hasSearched && <section className="results" aria-live="polite">
+                <p className="countline">{loading ? `Searching for “${activeQuery}”…` : resultCaption}</p>
+                {loading ? <div className="search-loading" role="status"><span className="spinner" aria-hidden="true" />Searching the article collection</div>
+                  : error ? <div className="empty"><h2>Search is unavailable.</h2><p>{error}</p></div>
+                    : hits.length ? <div className="article-list">{hits.map((hit) => <ArticleCard key={hit.article.doc_id} hit={hit} query={activeQuery} onOpen={(selected) => openArticle(selected.article)} />)}</div>
+                      : <div className="empty"><h2>No articles match.</h2><p>Try fewer words or a broader topic.</p></div>}
+              </section>
+            ) : (
+              hasSearched && query.trim() ? (
+                <section className="results" aria-live="polite">
+                  <>
+                    {(loading || answer.length > 0) && <RetrievalProgress stage={loading ? ragStage : 4} resultCount={hits.length} />}
+                    {error ? <div className="empty"><h2>Could not generate an answer.</h2><p>{error}</p></div>
+                      : answer.length > 0 && <RagAnswer answer={answer} hits={hits} query={activeQuery} />}
+                  </>
+                </section>
+              ) : null
+            )}
+          </main>
+        )}
+      </div>
+    </div>
   )
 }
