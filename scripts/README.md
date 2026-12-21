@@ -40,7 +40,7 @@ After building the Chroma collections, run a query from the repository root:
 python scripts/search_dense.py "AI chips for data centers" --top-k 10
 ```
 
-The command embeds the query with BGE's retrieval instruction, searches title and content passages independently, combines article ranks with weighted reciprocal rank fusion, and looks up result records in the processed JSONL. The starting title/content fusion weights are both `1.0`; `DenseRetriever` exposes them as parameters for later evaluation and tuning.
+The command embeds the query with BGE's retrieval instruction, searches title and content passages independently, combines article ranks with weighted reciprocal rank fusion, and looks up result records in the processed JSONL. The starting title/content fusion weights are `2.0:1.0`; `DenseRetriever` exposes them as parameters for later evaluation and tuning.
 
 ## Generate evaluation runs and candidate pool
 

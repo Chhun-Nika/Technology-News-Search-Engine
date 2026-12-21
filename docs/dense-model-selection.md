@@ -28,7 +28,7 @@ The initial chunk size, overlap, field separation, and score-fusion approach are
 
 1. Use the same prepared corpus, query set, and relevance judgments for each candidate.
 2. Generate passage embeddings in batches and record model revision, chunk settings, and index settings.
-3. Compare dense retrieval with Precision@K, Recall@K, MRR, and nDCG@K using the project's evaluation workflow.
+3. Compare dense retrieval with Precision@K, pooled Recall@K, and nDCG@K using the project's evaluation workflow.
 4. Record embedding time, index size, and query latency on the team's available machine.
 5. Select the model based on retrieval quality and practical runtime. Test hybrid fusion with the chosen dense model and the sparse baseline afterward.
 

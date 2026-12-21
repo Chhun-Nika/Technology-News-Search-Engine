@@ -101,7 +101,7 @@ class DenseRetriever:
         corpus_path: str | Path = DEFAULT_CORPUS_PATH,
         *,
         model_name: str = DEFAULT_MODEL_NAME,
-        title_weight: float = 1.0,
+        title_weight: float = 2.0,
         content_weight: float = 1.0,
         rrf_k: int = DEFAULT_RRF_K,
         title_candidates: int = DEFAULT_TITLE_CANDIDATES,
