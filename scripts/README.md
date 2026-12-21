@@ -40,4 +40,14 @@ After building the Chroma collections, run a query from the repository root:
 python scripts/search_dense.py "AI chips for data centers" --top-k 10
 ```
 
-The command embeds the query with BGE's retrieval instruction, searches title and content passages independently, combines article ranks with weighted reciprocal rank fusion, and looks up result records in the processed JSONL. The starting title/content fusion weights are both `1.0`; `DenseRetriever` exposes them as parameters for later evaluation and tuning.
+The command embeds the query with BGE's retrieval instruction, searches title and content passages independently, combines article ranks with weighted reciprocal rank fusion, and looks up result records in the processed JSONL. The starting title/content fusion weights are `2.0:1.0`; `DenseRetriever` exposes them as parameters for later evaluation and tuning.
+
+## Generate evaluation runs and candidate pool
+
+After the team approves `data/evaluation/queries.json` and both indexes are built, run all three current methods (TF-IDF, BM25, and dense) for each query and save their top results plus the deduplicated judging pool:
+
+```bash
+./.venv/bin/python scripts/build_evaluation_pool.py --top-k 10
+```
+
+This writes ranked `doc_id` lists to `data/evaluation/retrieval-runs.json` and per-query pooled candidates with each system's rank to `data/evaluation/candidate-pool.json`. The judging notebook hides rank and system metadata. Review the query list before running; rerunning replaces these generated run and pool files.

@@ -28,15 +28,6 @@ def recall_at_k(ranked_doc_ids: Sequence[str], relevance: Mapping[str, int], k: 
     return len(set(ranked_doc_ids[:k]) & relevant_ids) / len(relevant_ids)
 
 
-def reciprocal_rank_at_k(ranked_doc_ids: Sequence[str], relevance: Mapping[str, int], k: int) -> float:
-    """Reciprocal rank of the first relevant result in the first k positions."""
-    _validate_k(k)
-    for rank, doc_id in enumerate(ranked_doc_ids[:k], start=1):
-        if relevance.get(doc_id, 0) > 0:
-            return 1.0 / rank
-    return 0.0
-
-
 def ndcg_at_k(ranked_doc_ids: Sequence[str], relevance: Mapping[str, int], k: int) -> float:
     """Normalized discounted cumulative gain using graded relevance labels."""
     _validate_k(k)
@@ -48,7 +39,7 @@ def ndcg_at_k(ranked_doc_ids: Sequence[str], relevance: Mapping[str, int], k: in
 
 
 def evaluate_run(run: Run, qrels: Qrels, *, k: int = 10) -> dict[str, float]:
-    """Average P@k, pooled R@k, MRR@k, and nDCG@k across queries with judgments."""
+    """Average P@k, pooled R@k, and nDCG@k across queries with judgments."""
     _validate_k(k)
     query_ids = [query_id for query_id in run if query_id in qrels]
     if not query_ids:
@@ -56,7 +47,6 @@ def evaluate_run(run: Run, qrels: Qrels, *, k: int = 10) -> dict[str, float]:
     return {
         f"P@{k}": sum(precision_at_k(run[qid], qrels[qid], k) for qid in query_ids) / len(query_ids),
         f"pooled R@{k}": sum(recall_at_k(run[qid], qrels[qid], k) for qid in query_ids) / len(query_ids),
-        f"MRR@{k}": sum(reciprocal_rank_at_k(run[qid], qrels[qid], k) for qid in query_ids) / len(query_ids),
         f"nDCG@{k}": sum(ndcg_at_k(run[qid], qrels[qid], k) for qid in query_ids) / len(query_ids),
     }
 

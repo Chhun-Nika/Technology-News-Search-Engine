@@ -17,7 +17,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Search the local dense article index.")
     parser.add_argument("query", help="Search query text.")
     parser.add_argument("--top-k", type=int, default=10, help="Number of article results.")
-    parser.add_argument("--title-weight", type=float, default=1.0, help="Weighted RRF contribution for title rank.")
+    parser.add_argument("--title-weight", type=float, default=2.0, help="Weighted RRF contribution for title rank.")
     parser.add_argument("--content-weight", type=float, default=1.0, help="Weighted RRF contribution for content rank.")
     args = parser.parse_args()
 

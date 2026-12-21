@@ -47,7 +47,7 @@ Use `BAAI/bge-small-en-v1.5` through Sentence Transformers (`sentence-transforme
 1. At backend startup, read the JSONL into a `doc_id`-to-article lookup, validating that IDs are present and unique.
 2. Build content-only passages using the documented chunking settings. Keep an in-memory `(doc_id, passage_index)` mapping to passage text for dense hits and RAG context.
 3. Encode each query once with BGE's query instruction (`Represent this sentence for searching relevant passages: `) and search the title and content collections independently. Chroma returns IDs, distances, and metadata for both fields.
-4. Collapse multiple content passage hits to one article-level content rank, then combine title and content rankings with weighted reciprocal rank fusion: `title_weight / (k + title_rank) + content_weight / (k + content_rank)`. The initial weights are both `1.0` with `k=60`; tune the field weights and candidate depths using evaluation queries and relevance judgments.
+4. Collapse multiple content passage hits to one article-level content rank, then combine title and content rankings with weighted reciprocal rank fusion: `title_weight / (k + title_rank) + content_weight / (k + content_rank)`. The initial weights are `2.0` for title and `1.0` for content, with `k=60`; tune the field weights and candidate depths using evaluation queries and relevance judgments.
 5. Resolve each candidate `doc_id` through the JSONL lookup. Use the full article record for display results (title, source, date, URL, content/snippet) and the relevant passage text plus source metadata for RAG.
 
 The frontend receives results from the backend API; it does not read JSONL or access Chroma directly.
