@@ -17,3 +17,7 @@ torch==2.16.0
 # Hosted LLM generation for the RAG pipeline
 google-genai
 python-dotenv
+
+# HTTP API
+fastapi
+uvicorn[standard]

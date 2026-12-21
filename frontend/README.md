@@ -17,10 +17,10 @@ Mock data is enabled by default. To connect to the backend, copy `.env.example` 
 
 ## Frontend API adapter contract
 
-The service adapter is prepared for these endpoint shapes; align it with the backend schemas before enabling API mode:
+The current search adapter calls the backend search route. Set `VITE_USE_MOCK_DATA=false` to use it; the default mock mode returns the same sample results regardless of selected method.
 
-- `GET /search?query=...&top_k=...` returns `{ "results": [{ "article": { ...article fields }, "score": 0.0, "rank": 1 }] }`.
-- `POST /rag` accepts `{ "question": "...", "top_k": 3 }`. The adapter normalizes either a sentence array or `{ "answer": [{ "text": "...", "cite": "doc_id" }] }` into the sentence array consumed by the UI.
+- `GET /search?query=...&top_k=...&method=...` returns `{ "query": "...", "method": "hybrid", "results": [{ "article": { ...article fields }, "score": 0.0, "rank": 1 }] }`. Supported methods are `bm25`, `tfidf`, `dense`, and `hybrid`.
+- `POST /rag` accepts `{ "question": "...", "top_k": 3 }` and returns `{ "query": "...", "answer": "... [S1]", "model": "...", "sources": [{ "citation_id": "S1", "doc_id": "...", "title": "...", "excerpt": "...", "url": "..." }] }`.
 - Article detail uses the corpus contract fields such as `doc_id`, `title`, `content`, `published_at`, `url`, and `source`.
 
-These are adapter expectations, not claims about the backend implementation. The related-article service uses local mock data for now; a related-articles endpoint is not in the current API contract.
+Ask AI sends one request to `/rag`; the backend handles hybrid retrieval and generation together. The related-article service uses local mock data for now; a related-articles endpoint is not in the current API contract.

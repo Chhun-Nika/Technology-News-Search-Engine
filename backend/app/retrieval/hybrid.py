@@ -37,6 +37,8 @@ class HybridRetriever:
         dense_title_weight: float = 2.0,
         dense_content_weight: float = 1.0,
         pipeline: Any | None = None,
+        bm25_retriever: BM25Retriever | None = None,
+        dense_retriever: DenseRetriever | None = None,
     ) -> None:
         if not isinstance(rrf_k, int) or isinstance(rrf_k, bool) or rrf_k < 1:
             raise ValueError("rrf_k must be a positive integer.")
@@ -57,7 +59,9 @@ class HybridRetriever:
         self.dense_weight = float(dense_weight)
         self.bm25_candidates = bm25_candidates
         self.dense_candidates = dense_candidates
-        self.bm25 = BM25Retriever(
+        self._owns_bm25 = bm25_retriever is None
+        self._owns_dense = dense_retriever is None
+        self.bm25 = bm25_retriever or BM25Retriever(
             index_path,
             corpus_path,
             k1=bm25_k1,
@@ -67,7 +71,7 @@ class HybridRetriever:
             pipeline=pipeline,
         )
         try:
-            self.dense = DenseRetriever(
+            self.dense = dense_retriever or DenseRetriever(
                 dense_index_dir,
                 corpus_path,
                 model_name=model_name,
@@ -78,7 +82,8 @@ class HybridRetriever:
                 content_candidates=max(500, dense_candidates),
             )
         except Exception:
-            self.bm25.close()
+            if self._owns_bm25:
+                self.bm25.close()
             raise
 
     @property
@@ -93,8 +98,9 @@ class HybridRetriever:
         }
 
     def close(self) -> None:
-        """Release both the SQLite and Chroma retrieval resources."""
-        self.bm25.close()
+        """Release retrieval resources created by this hybrid retriever."""
+        if self._owns_bm25:
+            self.bm25.close()
 
     def __enter__(self) -> "HybridRetriever":
         return self

@@ -1,4 +1,4 @@
-import type { ArticleDocument, ArticleHit, AnswerSentence } from '../types'
+import type { ArticleDocument, ArticleHit, RagResponse, RagSource, RetrievalMethod } from '../types'
 import { mockAnswer, mockArticles } from './mockData'
 
 interface SearchApiResponse {
@@ -67,12 +67,15 @@ function mockSearch(query: string): ArticleHit[] {
 }
 
 /**
- * Expected backend contract: GET /search?query=...&top_k=...
- * Keep this adapter aligned with the API schema issue before enabling API mode.
+ * Backend contract: GET /search?query=...&top_k=...&method=...
  */
-export async function searchAPI(query: string, topK = 10): Promise<ArticleHit[]> {
+export async function searchAPI(
+  query: string,
+  topK = 10,
+  method: RetrievalMethod = 'hybrid',
+): Promise<ArticleHit[]> {
   if (USE_MOCK_DATA) return mockSearch(query).slice(0, topK)
-  const params = new URLSearchParams({ query, top_k: String(topK) })
+  const params = new URLSearchParams({ query, top_k: String(topK), method })
   const payload = await request<SearchApiResponse>(`/search?${params.toString()}`)
   return payload.results.map((item, index) => {
     if ('article' in item) return { ...item, article: fromDoc(item.article), rank: item.rank ?? index + 1 }
@@ -80,21 +83,35 @@ export async function searchAPI(query: string, topK = 10): Promise<ArticleHit[]>
   })
 }
 
-/** Expected backend contract: POST /rag with { question, top_k }. */
-export async function ragAPI(question: string, hits: ArticleHit[], topK = 3): Promise<AnswerSentence[]> {
+/** Backend contract: POST /rag with { question, top_k }. */
+export async function ragAPI(question: string, topK = 3): Promise<RagResponse> {
   if (USE_MOCK_DATA) {
     await new Promise((resolve) => window.setTimeout(resolve, 700))
-    const hitIds = new Set(hits.map((hit) => hit.article.doc_id))
-    const answer = mockAnswer.filter((sentence) => sentence.cite && hitIds.has(sentence.cite)).slice(0, topK)
-    if (answer.length) return answer
-    return [{ text: `I could not find a matching article that supports an answer about "${question}". Try a broader question or search the collection.` }]
+    const hitIds = new Set(mockSearch(question).slice(0, topK).map((hit) => hit.article.doc_id))
+    const citedAnswers = mockAnswer.filter((sentence) => sentence.cite && hitIds.has(sentence.cite)).slice(0, topK)
+    const docs = citedAnswers
+      .map((sentence) => mockArticles.find((article) => article.doc_id === sentence.cite))
+      .filter((article): article is ArticleDocument => Boolean(article))
+    const sources: RagSource[] = docs.map((article, index) => ({
+      citation_id: `S${index + 1}`,
+      doc_id: article.doc_id,
+      title: article.title,
+      source: article.source,
+      published_at: article.published_at,
+      url: article.url,
+      rank: index + 1,
+      score: null,
+      excerpt: article.content,
+    }))
+    const answer = citedAnswers.length
+      ? citedAnswers.map((sentence, index) => `${sentence.text} [S${index + 1}]`).join(' ')
+      : `I could not find a matching article that supports an answer about "${question}". Try a broader question or search the collection.`
+    return { query: question, answer, sources, model: 'mock' }
   }
-  const payload = await request<AnswerSentence[] | { answer: AnswerSentence[] }>('/rag', {
+  return request<RagResponse>('/rag', {
     method: 'POST',
     body: JSON.stringify({ question, top_k: topK }),
   })
-  const sentences = Array.isArray(payload) ? payload : payload.answer
-  return sentences.map((sentence) => ({ text: sentence.text, cite: sentence.cite ?? null }))
 }
 
 /** Similar-article API is not in the current backend contract; mock mode supplies local examples. */

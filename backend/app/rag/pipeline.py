@@ -100,12 +100,17 @@ class RagPipeline:
         self.settings = settings or RagSettings()
         self.model_name = model_name
 
-    def answer(self, question: str) -> RagResponse:
+    def answer(self, question: str, *, top_k: int | None = None) -> RagResponse:
         """Retrieve hybrid results and generate an answer grounded in their evidence."""
         if not isinstance(question, str) or not question.strip():
             raise ValueError("Question cannot be empty.")
+        if top_k is not None and (not isinstance(top_k, int) or isinstance(top_k, bool) or top_k < 1):
+            raise ValueError("top_k must be a positive integer or None.")
         normalized_question = question.strip()
-        retrieval = self.retriever.search(normalized_question, top_k=self.settings.top_k)
+        retrieval = self.retriever.search(
+            normalized_question,
+            top_k=top_k if top_k is not None else self.settings.top_k,
+        )
         sources = tuple(
             self._source_from_result(result, rank)
             for rank, result in enumerate(retrieval.results, start=1)

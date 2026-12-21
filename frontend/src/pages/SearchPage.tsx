@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { ArticleDocument, ArticleHit, AnswerSentence, SearchMode } from '../types'
-import { ragAPI, searchAPI } from '../services/api'
+import type { ArticleDocument, ArticleHit, RagResponse, RetrievalMethod, SearchMode } from '../types'
+import { ragAPI, searchAPI, usesMockData } from '../services/api'
 import { ArticleCard } from '../components/ArticleCard'
 import { ArticleDetail } from '../components/ArticleDetail'
 import { RagAnswer, RetrievalProgress } from '../components/RagAnswer'
@@ -8,16 +8,22 @@ import { SearchHero } from '../components/SearchHero'
 import { SiteHeader } from '../components/SiteHeader'
 import { formatDate } from '../utils'
 
-const wait = (milliseconds: number) => new Promise((resolve) => window.setTimeout(resolve, milliseconds))
+const retrievalMethodLabels: Record<RetrievalMethod, string> = {
+  bm25: 'BM25',
+  tfidf: 'TF-IDF',
+  dense: 'Dense',
+  hybrid: 'Hybrid',
+}
 
 export function SearchPage() {
   const [mode, setMode] = useState<SearchMode>('search')
+  const [retrievalMethod, setRetrievalMethod] = useState<RetrievalMethod>('hybrid')
   const [theme, setTheme] = useState<'light' | 'dark'>(() => window.localStorage.getItem('technews-theme') === 'dark' ? 'dark' : 'light')
   const [hasSearched, setHasSearched] = useState(false)
   const [query, setQuery] = useState('')
   const [activeQuery, setActiveQuery] = useState('')
   const [hits, setHits] = useState<ArticleHit[]>([])
-  const [answer, setAnswer] = useState<AnswerSentence[]>([])
+  const [ragResponse, setRagResponse] = useState<RagResponse | null>(null)
   const [detail, setDetail] = useState<ArticleDocument | null>(null)
   const [loading, setLoading] = useState(false)
   const [ragStage, setRagStage] = useState(-1)
@@ -39,10 +45,10 @@ export function SearchPage() {
     setMode('search')
     setLoading(true)
     setError('')
-    setAnswer([])
+    setRagResponse(null)
     setRagStage(-1)
     try {
-      const results = await searchAPI(searchQuery)
+      const results = await searchAPI(searchQuery, 10, retrievalMethod)
       if (id !== requestId.current) return
       rememberHits(results)
     } catch (reason) {
@@ -52,7 +58,7 @@ export function SearchPage() {
     } finally {
       if (id === requestId.current) setLoading(false)
     }
-  }, [rememberHits])
+  }, [rememberHits, retrievalMethod])
 
   const askQuestion = useCallback(async (question: string) => {
     const trimmedQuestion = question.trim()
@@ -64,20 +70,13 @@ export function SearchPage() {
     setMode('ask')
     setLoading(true)
     setError('')
-    setAnswer([])
+    setRagResponse(null)
+    setHits([])
     setRagStage(0)
     try {
-      const results = await searchAPI(trimmedQuestion)
+      const response = await ragAPI(trimmedQuestion, 3)
       if (id !== requestId.current) return
-      rememberHits(results)
-      for (const stage of [1, 2, 3]) {
-        await wait(420)
-        if (id !== requestId.current) return
-        setRagStage(stage)
-      }
-      const response = await ragAPI(trimmedQuestion, results)
-      if (id !== requestId.current) return
-      setAnswer(response)
+      setRagResponse(response)
       setRagStage(4)
     } catch (reason) {
       if (id !== requestId.current) return
@@ -85,7 +84,7 @@ export function SearchPage() {
     } finally {
       if (id === requestId.current) setLoading(false)
     }
-  }, [rememberHits])
+  }, [])
 
   useEffect(() => {
     function onPopState(event: PopStateEvent) {
@@ -125,7 +124,7 @@ export function SearchPage() {
     setQuery('')
     setHits([])
     setActiveQuery('')
-    setAnswer([])
+    setRagResponse(null)
     setError('')
     setLoading(false)
     setRagStage(-1)
@@ -157,7 +156,7 @@ export function SearchPage() {
     setQuery('')
     setActiveQuery('')
     setHits([])
-    setAnswer([])
+    setRagResponse(null)
     setDetail(null)
     setLoading(false)
     setRagStage(-1)
@@ -177,26 +176,27 @@ export function SearchPage() {
         <SiteHeader onHome={returnHome} theme={theme} onThemeChange={setTheme} />
         {detail ? (
           <main>
-            <ArticleDetail article={detail} query={activeQuery} onBack={backToResults} />
+            <ArticleDetail article={detail} onBack={backToResults} />
           </main>
         ) : (
           <main>
-            <SearchHero mode={mode} query={query} showExamples onModeChange={changeMode} onQueryChange={setQuery} onSubmit={submit} />
+            <SearchHero mode={mode} retrievalMethod={retrievalMethod} query={query} showExamples onModeChange={changeMode} onRetrievalMethodChange={setRetrievalMethod} onQueryChange={setQuery} onSubmit={submit} />
             {mode === 'search' ? (
               hasSearched && <section className="results" aria-live="polite">
-                <p className="countline">{loading ? `Searching for “${activeQuery}”…` : resultCaption}</p>
+                <p className="countline">{loading ? `Searching for “${activeQuery}”…` : `${resultCaption} · ${retrievalMethodLabels[retrievalMethod]}`}</p>
+                {usesMockData && !loading && <p className="mock-mode-note">Mock mode is on; switch it off in frontend/.env to compare live retrieval methods.</p>}
                 {loading ? <div className="search-loading" role="status"><span className="spinner" aria-hidden="true" />Searching the article collection</div>
                   : error ? <div className="empty"><h2>Search is unavailable.</h2><p>{error}</p></div>
-                    : hits.length ? <div className="article-list">{hits.map((hit) => <ArticleCard key={hit.article.doc_id} hit={hit} query={activeQuery} onOpen={(selected) => openArticle(selected.article)} />)}</div>
+                    : hits.length ? <div className="article-list">{hits.map((hit) => <ArticleCard key={hit.article.doc_id} hit={hit} onOpen={(selected) => openArticle(selected.article)} />)}</div>
                       : <div className="empty"><h2>No articles match.</h2><p>Try fewer words or a broader topic.</p></div>}
               </section>
             ) : (
               hasSearched && query.trim() ? (
                 <section className="results" aria-live="polite">
                   <>
-                    {(loading || answer.length > 0) && <RetrievalProgress stage={loading ? ragStage : 4} resultCount={hits.length} />}
+                    {(loading || ragResponse) && <RetrievalProgress stage={loading ? ragStage : 4} resultCount={ragResponse?.sources.length ?? 0} />}
                     {error ? <div className="empty"><h2>Could not generate an answer.</h2><p>{error}</p></div>
-                      : answer.length > 0 && <RagAnswer answer={answer} hits={hits} query={activeQuery} />}
+                      : ragResponse && <RagAnswer response={ragResponse} />}
                   </>
                 </section>
               ) : null

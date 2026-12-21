@@ -1,13 +1,15 @@
 import type { SubmitEvent } from 'react'
-import type { SearchMode } from '../types'
+import type { RetrievalMethod, SearchMode } from '../types'
 import { questionExamples, searchExamples } from '../services/mockData'
 import { RobotIllustration } from './RobotIllustration'
 
 interface SearchHeroProps {
   mode: SearchMode
+  retrievalMethod: RetrievalMethod
   query: string
   showExamples: boolean
   onModeChange: (mode: SearchMode) => void
+  onRetrievalMethodChange: (method: RetrievalMethod) => void
   onQueryChange: (query: string) => void
   onSubmit: (query: string) => void
 }
@@ -20,7 +22,7 @@ function Icon({ type }: { type: 'search' | 'ask' }) {
   )
 }
 
-export function SearchHero({ mode, query, showExamples, onModeChange, onQueryChange, onSubmit }: SearchHeroProps) {
+export function SearchHero({ mode, retrievalMethod, query, showExamples, onModeChange, onRetrievalMethodChange, onQueryChange, onSubmit }: SearchHeroProps) {
   const examples = mode === 'search' ? searchExamples : questionExamples
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
@@ -47,6 +49,15 @@ export function SearchHero({ mode, query, showExamples, onModeChange, onQueryCha
         <input id="techwire-query" value={query} onChange={(event) => onQueryChange(event.target.value)} placeholder={mode === 'search' ? 'Search technology news' : 'Ask a question about tech news'} autoComplete="off" />
         <button className="primary" type="submit" disabled={!query.trim()}>{mode === 'search' ? 'Search' : 'Ask'}</button>
       </form>
+      {mode === 'search' && <div className="retrieval-picker">
+        <label htmlFor="retrieval-method">Retrieval method</label>
+        <select id="retrieval-method" value={retrievalMethod} onChange={(event) => onRetrievalMethodChange(event.target.value as RetrievalMethod)}>
+          <option value="hybrid">Hybrid (BM25 + dense)</option>
+          <option value="bm25">BM25</option>
+          <option value="dense">Dense</option>
+          <option value="tfidf">TF-IDF</option>
+        </select>
+      </div>}
       {showExamples && <div className="examples">
         <span className="examples-label">{mode === 'search' ? 'Try searching' : 'Try asking'}</span>
         {examples.map((example) => <button type="button" className="chip" key={example} onClick={() => onSubmit(example)}>{example}</button>)}
