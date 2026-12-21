@@ -8,6 +8,7 @@ from .boolean_retrieval import (
 )
 from .results import RetrievalResponse, SearchResult
 from .bm25 import BM25Retriever, bm25_idf, bm25_term_contribution
+from .hybrid import DEFAULT_HYBRID_CANDIDATES, HybridRetriever
 from .tfidf import (
     CONTENT_SCORE_WEIGHT,
     TITLE_SCORE_WEIGHT,
@@ -39,4 +40,6 @@ __all__ = [
     "BM25Retriever",
     "bm25_idf",
     "bm25_term_contribution",
+    "DEFAULT_HYBRID_CANDIDATES",
+    "HybridRetriever",
 ]

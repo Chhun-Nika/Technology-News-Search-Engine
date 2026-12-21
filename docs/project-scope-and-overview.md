@@ -18,7 +18,7 @@ This document records the clarified project scope. The initial proposal remains 
 
 - Implement search over the selected corpus.
 - Provide a frontend through which users can search and view results.
-- The initial proposal identifies Boolean retrieval, TF-IDF, cosine similarity, and BM25 as retrieval methods. Their final inclusion and implementation details should be confirmed against course and project requirements.
+- Implement Boolean retrieval, TF-IDF, BM25, and dense retrieval for search experiments. Use BM25 as the sparse component paired with dense retrieval in the planned hybrid system; retain TF-IDF as a comparison baseline. Evaluate retrieval quality before making claims about which method performs better or fixing the sparse/dense fusion method and weights.
 
 ### Retrieval-Augmented Generation (RAG)
 

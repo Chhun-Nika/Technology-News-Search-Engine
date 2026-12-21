@@ -25,3 +25,18 @@ Run notebooks/05_tfidf_retrieval.ipynb to inspect weights and ranked results. Tf
 BM25Retriever uses the Okapi BM25 term contribution with `k1=1.5` and `b=0.75` by default. It uses field-specific document frequency and document length/average length for title and content. Query terms are normalized with the shared spaCy pipeline and repeated normalized terms are counted once. Title and content BM25 scores are combined with configurable field weights (default 2:1), then returned in the common result format with per-field score components. Configure `k1`, `b`, `title_score_weight`, and `content_score_weight` in the constructor for evaluation.
 
 Run notebooks/06_bm25_retrieval.ipynb for a parameter and score walkthrough.
+
+## Hybrid retrieval decision
+
+`HybridRetriever` combines BM25 and dense ranked lists with reciprocal rank fusion. Both the hybrid fusion and the dense title/content fusion use `k=60` by default. It retrieves up to 100 candidates from each method, applies equal BM25/dense weights, and returns the requested top-k results in the shared `RetrievalResponse` format. Candidate depth and fusion weights are configurable. Keep TF-IDF available as a comparison baseline; the BM25 choice is a project direction, not a claim that it has already outperformed TF-IDF on relevance judgments. Evaluate fusion settings before treating them as optimal.
+
+```python
+from backend.app.retrieval import HybridRetriever
+
+with HybridRetriever() as retriever:
+    response = retriever.search("AI startup funding", top_k=10)
+    for result in response.results:
+        print(result.doc_id, result.score, result.score_components, result.article["title"])
+```
+
+Each result's `score_components` contains BM25 and dense ranks, their original scores, and each method's RRF contribution. A rank of `0` means that the article was not present in that method's candidate list.
