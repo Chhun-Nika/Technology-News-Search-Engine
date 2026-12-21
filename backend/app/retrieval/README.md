@@ -28,7 +28,7 @@ Run notebooks/06_bm25_retrieval.ipynb for a parameter and score walkthrough.
 
 ## Hybrid retrieval decision
 
-`HybridRetriever` combines BM25 and dense ranked lists with reciprocal rank fusion. Both the hybrid fusion and the dense title/content fusion use `k=60` by default. It retrieves up to 100 candidates from each method, applies equal BM25/dense weights, and returns the requested top-k results in the shared `RetrievalResponse` format. Candidate depth and fusion weights are configurable. Keep TF-IDF available as a comparison baseline; the BM25 choice is a project direction, not a claim that it has already outperformed TF-IDF on relevance judgments. Evaluate fusion settings before treating them as optimal.
+`HybridRetriever` combines BM25 and dense ranked lists with reciprocal rank fusion. Both the hybrid fusion and the dense title/content fusion use `k=60` by default. It retrieves up to 100 candidates from each method, applies equal 1:1 BM25-to-dense weights, and configures the dense title/content stage with 2:1 weights by default. It returns the requested top-k results in the shared `RetrievalResponse` format. Candidate depth and fusion weights are configurable. Keep TF-IDF available as a comparison baseline; the BM25 choice is a project direction, not a claim that it has already outperformed TF-IDF on relevance judgments. Evaluate fusion settings before treating them as optimal.
 
 ```python
 from backend.app.retrieval import HybridRetriever

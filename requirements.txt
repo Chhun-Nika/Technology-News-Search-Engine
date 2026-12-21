@@ -13,3 +13,7 @@ spacy
 chromadb==1.5.9
 sentence-transformers==6.3.0
 torch==2.16.0
+
+# Hosted LLM generation for the RAG pipeline
+google-genai
+python-dotenv

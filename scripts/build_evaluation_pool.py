@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import gc
 import json
 import sys
 from pathlib import Path
@@ -16,6 +17,7 @@ from backend.app.corpus import load_english_pipeline  # noqa: E402
 from backend.app.indexing.inverted_index import DEFAULT_CORPUS_PATH, DEFAULT_INDEX_PATH  # noqa: E402
 from backend.app.retrieval.bm25 import BM25Retriever  # noqa: E402
 from backend.app.retrieval.dense import DenseRetriever  # noqa: E402
+from backend.app.retrieval.hybrid import HybridRetriever  # noqa: E402
 from backend.app.retrieval.tfidf import TfidfRetriever  # noqa: E402
 
 EVALUATION_DIR = PROJECT_ROOT / "data" / "evaluation"
@@ -51,7 +53,7 @@ def build_runs_and_pool(
     dense_index_path: Path,
     top_k: int,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
-    """Run TF-IDF, BM25, and dense search and construct their per-query pool."""
+    """Run TF-IDF, BM25, dense, and hybrid search and construct their per-query pool."""
     if top_k < 1:
         raise ValueError("top_k must be a positive integer.")
 
@@ -75,8 +77,8 @@ def build_runs_and_pool(
         queries.append({"query_id": query_id, "text": query_text.strip()})
 
     pipeline = load_english_pipeline()
-    runs: dict[str, dict[str, list[str]]] = {"tfidf": {}, "bm25": {}, "dense": {}}
-    scores: dict[str, dict[str, dict[str, float]]] = {"tfidf": {}, "bm25": {}, "dense": {}}
+    runs: dict[str, dict[str, list[str]]] = {"tfidf": {}, "bm25": {}, "dense": {}, "hybrid": {}}
+    scores: dict[str, dict[str, dict[str, float]]] = {"tfidf": {}, "bm25": {}, "dense": {}, "hybrid": {}}
     pool_by_query: dict[str, dict[str, dict[str, Any]]] = {}
 
     with TfidfRetriever(index_path, corpus_path, pipeline=pipeline) as tfidf, BM25Retriever(
@@ -105,11 +107,46 @@ def build_runs_and_pool(
                     if score is not None:
                         candidate["scores"][system_name] = float(score)
                 runs[system_name][query_id] = doc_ids
-            print(
-                f"{query_id}: "
-                + ", ".join(f"{name}={len(runs[name][query_id])}" for name in runs)
-                + f"; pool={len(pool_by_query[query_id])}"
-            )
+
+        # Release the standalone encoder before HybridRetriever loads its own BGE instance.
+        del systems, retriever, dense, response, results
+        gc.collect()
+
+        with HybridRetriever(
+            index_path=index_path,
+            corpus_path=corpus_path,
+            dense_index_dir=dense_index_path,
+            pipeline=pipeline,
+            bm25_candidates=max(100, top_k),
+            dense_candidates=max(100, top_k),
+            dense_title_weight=2.0,
+            dense_content_weight=1.0,
+            bm25_weight=1.0,
+            dense_weight=1.0,
+        ) as hybrid:
+            for query in queries:
+                query_id, query_text = query["query_id"], query["text"]
+                response = hybrid.search(query_text, top_k=top_k)
+                doc_ids = []
+                scores["hybrid"][query_id] = {}
+                for rank, result in enumerate(response.results, start=1):
+                    doc_ids.append(result.doc_id)
+                    score = float(result.score) if result.score is not None else None
+                    if score is not None:
+                        scores["hybrid"][query_id][result.doc_id] = score
+                    candidate = pool_by_query[query_id].setdefault(
+                        result.doc_id,
+                        {"doc_id": result.doc_id, "ranks": {}, "scores": {}},
+                    )
+                    candidate["ranks"]["hybrid"] = rank
+                    if score is not None:
+                        candidate["scores"]["hybrid"] = score
+                runs["hybrid"][query_id] = doc_ids
+                print(
+                    f"{query_id}: "
+                    + ", ".join(f"{name}={len(runs[name][query_id])}" for name in runs)
+                    + f"; pool={len(pool_by_query[query_id])}"
+                )
 
     runs_payload = {
         "schema_version": 1,
@@ -137,7 +174,7 @@ def build_runs_and_pool(
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Run TF-IDF, BM25, and dense retrieval for evaluation queries; save runs and candidate pool."
+        description="Run TF-IDF, BM25, dense, and hybrid retrieval for evaluation queries; save runs and candidate pool."
     )
     parser.add_argument("--top-k", type=int, default=10, help="Results per system and query (default: 10).")
     parser.add_argument("--queries", type=Path, default=DEFAULT_QUERIES_PATH, help="Evaluation queries JSON.")

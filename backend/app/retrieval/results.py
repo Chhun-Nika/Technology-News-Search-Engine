@@ -14,6 +14,7 @@ class SearchResult:
     article: dict[str, Any]
     score: float | None = None
     score_components: dict[str, float] | None = None
+    evidence: str | None = None
 
 
 @dataclass(frozen=True)

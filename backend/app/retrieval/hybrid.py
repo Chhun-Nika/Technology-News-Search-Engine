@@ -34,7 +34,7 @@ class HybridRetriever:
         bm25_b: float = 0.75,
         bm25_title_weight: float = 2.0,
         bm25_content_weight: float = 1.0,
-        dense_title_weight: float = 1.0,
+        dense_title_weight: float = 2.0,
         dense_content_weight: float = 1.0,
         pipeline: Any | None = None,
     ) -> None:
@@ -151,6 +151,7 @@ class HybridRetriever:
                             self.dense_weight / (self.rrf_k + dense_rank) if dense_rank else 0.0
                         ),
                     },
+                    evidence=dense_result.passage_text if dense_result is not None else None,
                 )
             )
         return RetrievalResponse(query=query, results=tuple(results))

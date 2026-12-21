@@ -34,6 +34,16 @@
     },
     {
       "query_id": "q01",
+      "doc_id": "tc_292afad6f0d1c826939f5f6859efcd3c8fa0254dbc9cb6e00f4f4f86b38c206b",
+      "relevance": 2
+    },
+    {
+      "query_id": "q01",
+      "doc_id": "tc_2dd939096779e18453cc4c2e8c035de14fc348c5609571e8a278abafcdaaad67",
+      "relevance": 2
+    },
+    {
+      "query_id": "q01",
       "doc_id": "tc_4de672d2ee192b0be8ca2858ca4054b5e6804fbd1af802a32ee7774962a320ff",
       "relevance": 2
     },
@@ -239,6 +249,11 @@
     },
     {
       "query_id": "q03",
+      "doc_id": "tc_116e177bf605bc4b9e02e0e9fa55a924f1cab06f13fb555d8469b9efedc72ea6",
+      "relevance": 1
+    },
+    {
+      "query_id": "q03",
       "doc_id": "tc_144d5e639ebc4330d3d513bd5cca4744e378f0588494365a5f7076c61fc11004",
       "relevance": 2
     },
@@ -269,6 +284,11 @@
     },
     {
       "query_id": "q03",
+      "doc_id": "tc_7d8a89e7ed8bb2bb0b7df2afe7200cdbc5484692ead3de9e9a1fe8c460a4b06a",
+      "relevance": 1
+    },
+    {
+      "query_id": "q03",
       "doc_id": "tc_8480e2f6c8a56f1c6d826bac0bc509abc61032d2330f057d18d5efd38d541a9a",
       "relevance": 2
     },
@@ -281,6 +301,11 @@
       "query_id": "q03",
       "doc_id": "tc_923a10cef5a406637db43772428f68828fae12f292d22392063453a4c222d961",
       "relevance": 1
+    },
+    {
+      "query_id": "q03",
+      "doc_id": "tc_926af9872c8e592ad4749ad365865d0cc41676ea552ddf152bd0e83d1b04b8e1",
+      "relevance": 2
     },
     {
       "query_id": "q03",
@@ -514,6 +539,11 @@
     },
     {
       "query_id": "q05",
+      "doc_id": "tc_d992fb6c830c578601f94fef5503aa1df45241e01df7ef0b4e2778835dde16cd",
+      "relevance": 2
+    },
+    {
+      "query_id": "q05",
       "doc_id": "tc_dd881e228f83fdf59515bded554fac0a62e00e566b02596fef910ac5beac1545",
       "relevance": 2
     },
@@ -636,6 +666,11 @@
       "query_id": "q06",
       "doc_id": "tc_ce8ffc60c265fba1ad4b5b85f198cc26a6cb8fb736c546602f83ddc12eb247b8",
       "relevance": 0
+    },
+    {
+      "query_id": "q06",
+      "doc_id": "tc_d147fdcac61c7a0f0f2a596e0e6d18ff117197b781102483b07b0d89e3e7ade1",
+      "relevance": 1
     },
     {
       "query_id": "q06",
@@ -789,12 +824,22 @@
     },
     {
       "query_id": "q08",
+      "doc_id": "tc_011941a81617f968cd286ae5ee653f5b9686bf6f53e0ab21cd0269a414ffac23",
+      "relevance": 2
+    },
+    {
+      "query_id": "q08",
       "doc_id": "tc_04d5e3cdd16382aecc2493271989d38880760e321838cbb0736c89d08ec7a879",
       "relevance": 0
     },
     {
       "query_id": "q08",
       "doc_id": "tc_092fe50a6cbb7f81fa35d8f6892aafa10ea04d11e9f7ef8e54bcb5565cbe44c2",
+      "relevance": 0
+    },
+    {
+      "query_id": "q08",
+      "doc_id": "tc_0e45b4a73db5bcedeabc11cc2f81d2b0a88945ecd66351e576b4266bf52b4033",
       "relevance": 0
     },
     {
@@ -849,6 +894,11 @@
     },
     {
       "query_id": "q08",
+      "doc_id": "tc_73ec577bff36865ae608702bc7e00236e16e9f956e9c7b6501a678c293761dfe",
+      "relevance": 0
+    },
+    {
+      "query_id": "q08",
       "doc_id": "tc_74b79cfa9c1da8f6528c3e5f2ea0efcbe6deaf90bd4d2655581974c5c9a83539",
       "relevance": 0
     },
@@ -861,6 +911,16 @@
       "query_id": "q08",
       "doc_id": "tc_8d8ced98d8a3df9b207b943ad7fd2470cb6a1ba278026e3fe2f5ee2e2586b492",
       "relevance": 0
+    },
+    {
+      "query_id": "q08",
+      "doc_id": "tc_97736fec80ebcdbea6fc7ce6c1275e899edb725d0b8e1aa284bc5bb5b12333dd",
+      "relevance": 0
+    },
+    {
+      "query_id": "q08",
+      "doc_id": "tc_a43c4cfcb2beed01ff00df0ffca790a10c183f966e7343a5fc212bfef3b97252",
+      "relevance": 1
     },
     {
       "query_id": "q08",
@@ -924,12 +984,22 @@
     },
     {
       "query_id": "q09",
+      "doc_id": "tc_0f78a999ae458394fea6e2ccf36772d78ab4d3fcbea06ad05cbc3f8b68b720d3",
+      "relevance": 2
+    },
+    {
+      "query_id": "q09",
       "doc_id": "tc_20a7a0df5a0e2f9880eeb0afffe09826712533a71d8f8b54dad145154329b4fd",
       "relevance": 2
     },
     {
       "query_id": "q09",
       "doc_id": "tc_2319a0a301ea4065640cdb5bcf35bfafd33f937c9efbd44f9447ab6a50eedb90",
+      "relevance": 2
+    },
+    {
+      "query_id": "q09",
+      "doc_id": "tc_36f428c4c3bdd05dd53d2e471e1d214570fd0700e534e31ea8a3707ecf49c684",
       "relevance": 2
     },
     {
@@ -1049,6 +1119,11 @@
     },
     {
       "query_id": "q10",
+      "doc_id": "tc_38a98d283ff04a9ee3a7722652808e81be7558faac43710cac75c60ba0ede9e1",
+      "relevance": 0
+    },
+    {
+      "query_id": "q10",
       "doc_id": "tc_4058c0528d8cb76285dd4bab5c1b8e26c711a46fef6dfdef4087a4a84ef09862",
       "relevance": 0
     },
@@ -1139,6 +1214,11 @@
     },
     {
       "query_id": "q10",
+      "doc_id": "tc_c0f67ca359bba71bf702703904bdfb6cb58ec74e897f3ebba8324242b822663c",
+      "relevance": 0
+    },
+    {
+      "query_id": "q10",
       "doc_id": "tc_c254f06f46fc6c609695368792b1b5867b070422159fc3b48b10b9bba7a89289",
       "relevance": 0
     },
@@ -1164,6 +1244,11 @@
     },
     {
       "query_id": "q10",
+      "doc_id": "tc_f8f452ff06610a3f696b509bfecbbbf323662250672ea9e9dba2a9f2d075bd2a",
+      "relevance": 2
+    },
+    {
+      "query_id": "q10",
       "doc_id": "tc_ff50c139a6e62af183e93aa01b88e632671ae47c91478c127abefea4242c16de",
       "relevance": 1
     },
@@ -1171,6 +1256,11 @@
       "query_id": "q11",
       "doc_id": "tc_0b0eb944102921b977f1d743673875bef1bb9bd151bc04f84dc83ce25634cf7b",
       "relevance": 2
+    },
+    {
+      "query_id": "q11",
+      "doc_id": "tc_0fb2918d2472b69d390e2c6eaaeffea159e804cdecafc35c8ead175e6f6b222c",
+      "relevance": 1
     },
     {
       "query_id": "q11",
@@ -1221,6 +1311,11 @@
       "query_id": "q11",
       "doc_id": "tc_661a7c33e9b037c42aaa3e8ab6121dc384184c2ff5ccda12334a296fbc8942da",
       "relevance": 1
+    },
+    {
+      "query_id": "q11",
+      "doc_id": "tc_68ab9e6ccf79f2ae05c9eeb4991adc51178ed27a20e51381a63a35c3ef325a3d",
+      "relevance": 2
     },
     {
       "query_id": "q11",
@@ -1329,6 +1424,11 @@
     },
     {
       "query_id": "q12",
+      "doc_id": "tc_55e578a3bddb8bd96121abb26cb45f7e7162a570e17fe34b836da92c9fe074f3",
+      "relevance": 2
+    },
+    {
+      "query_id": "q12",
       "doc_id": "tc_5602bbd5bd5b8b5ce2523dd7608107cb89e01c6a3115069066e8b03f405ae1fe",
       "relevance": 0
     },
@@ -1336,6 +1436,11 @@
       "query_id": "q12",
       "doc_id": "tc_58bf2786e7c5d1a05cddb04e0d648f4cd905747f6c4112db3f53ac01d8caca44",
       "relevance": 0
+    },
+    {
+      "query_id": "q12",
+      "doc_id": "tc_59412a7d8e8432115008bbc210d376169be62342d3c9e62acabcd1e9597ccb71",
+      "relevance": 1
     },
     {
       "query_id": "q12",

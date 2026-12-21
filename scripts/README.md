@@ -44,10 +44,20 @@ The command embeds the query with BGE's retrieval instruction, searches title an
 
 ## Generate evaluation runs and candidate pool
 
-After the team approves `data/evaluation/queries.json` and both indexes are built, run all three current methods (TF-IDF, BM25, and dense) for each query and save their top results plus the deduplicated judging pool:
+After the team approves `data/evaluation/queries.json` and both indexes are built, run all four methods (TF-IDF, BM25, dense, and hybrid) for each query and save their top results plus the deduplicated judging pool:
 
 ```bash
 ./.venv/bin/python scripts/build_evaluation_pool.py --top-k 10
 ```
 
 This writes ranked `doc_id` lists to `data/evaluation/retrieval-runs.json` and per-query pooled candidates with each system's rank to `data/evaluation/candidate-pool.json`. The judging notebook hides rank and system metadata. Review the query list before running; rerunning replaces these generated run and pool files.
+
+## Ask the RAG pipeline
+
+After the processed JSONL, SQLite inverted index, and Chroma index are available, install dependencies, copy `.env.example` to `.env`, and set `GEMINI_API_KEY`. Run:
+
+```bash
+python scripts/ask_rag.py "What did technology companies announce about AI chips?"
+```
+
+This command performs hybrid retrieval locally and sends the question plus selected article evidence to Gemini. It prints the generated answer and source links. It does not expose the API key to the frontend.
