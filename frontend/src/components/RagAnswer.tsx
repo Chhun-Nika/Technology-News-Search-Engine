@@ -31,6 +31,17 @@ interface RagAnswerProps {
   response: RagResponse
 }
 
+function renderAnswerText(value: string) {
+  // Gemini sometimes escapes Markdown stars in its response (\*\*bold\*\*).
+  const normalized = value.replace(/\\\*/g, '*')
+  return normalized.split(/(\*\*[\s\S]+?\*\*)/g).map((part, index) => {
+    if (part.startsWith('**') && part.endsWith('**')) {
+      return <strong key={`bold-${index}`}>{part.slice(2, -2)}</strong>
+    }
+    return <span key={`text-${index}`}>{part}</span>
+  })
+}
+
 export function RagAnswer({ response }: RagAnswerProps) {
   const [highlightedSource, setHighlightedSource] = useState<string | null>(null)
   const sourceMap = useMemo(() => new Map<string, RagSource>(response.sources.map((source) => [source.citation_id, source])), [response.sources])
@@ -44,7 +55,7 @@ export function RagAnswer({ response }: RagAnswerProps) {
           <div className="answer-text" aria-live="polite">
             {answerParts.map((part, index) => {
               const source = sourceMap.get(part)
-              if (!source) return <span key={`answer-${index}`}>{part}</span>
+              if (!source) return <span key={`answer-${index}`}>{renderAnswerText(part)}</span>
               return <button id={`citation-${source.doc_id}`} className={`citation ${highlightedSource === source.doc_id ? 'is-highlighted' : ''}`} type="button" data-cite={source.doc_id} key={`${source.citation_id}-${index}`} title={`View source ${source.rank}`} onMouseEnter={() => setHighlightedSource(source.doc_id)} onMouseLeave={() => setHighlightedSource(null)} onFocus={() => setHighlightedSource(source.doc_id)} onBlur={() => setHighlightedSource(null)} onClick={() => document.getElementById(`source-${source.doc_id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>
                 <span className="citation-num">{source.rank}</span>{source.source || 'Source'}, {source.published_at ? formatDate(source.published_at) : 'date unavailable'}
               </button>
